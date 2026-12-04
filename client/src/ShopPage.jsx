@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { NavLinks } from "./SiteChrome.jsx";
+import { LoginLink, NavAccountLinks, NavLinks } from "./SiteChrome.jsx";
 import { MAX_PER_ITEM, SHIPPING_CENTS, SHOP_IN_NAV, formatCents } from "../../shared/shop.js";
 import { api } from "./api.js";
 
@@ -93,8 +93,10 @@ export default function ShopPage() {
         </button>
         <nav className={menuOpen ? "is-open" : ""}>
           <NavLinks currentPath="/shop" />
+          <NavAccountLinks />
         </nav>
         <div className="header-actions">
+          <LoginLink />
           <a className="header-cta" href="#cart">Cart ({itemCount})</a>
         </div>
       </header>

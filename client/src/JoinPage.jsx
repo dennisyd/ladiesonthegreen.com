@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLinks } from "./SiteChrome.jsx";
+import { LoginLink, NavAccountLinks, NavLinks } from "./SiteChrome.jsx";
 import WelcomeExperience from "./WelcomeExperience.jsx";
 import MembershipOptions from "./MembershipOptions.jsx";
 import { membershipRate, regularRate } from "../../shared/membership.js";
@@ -106,8 +106,10 @@ export default function JoinPage() {
         </button>
         <nav className={menuOpen ? "is-open" : ""}>
           <NavLinks />
+          <NavAccountLinks />
         </nav>
         <div className="header-actions">
+          <LoginLink />
           <a className="header-cta" href="/join" aria-current="page">Become A Member ↘</a>
         </div>
       </header>

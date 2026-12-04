@@ -48,6 +48,29 @@ export function NavLinks({ items = navItems, currentPath, onNavigate }) {
   );
 }
 
+// "Member Log In" button for the header, beside "Become A Member". /members opens the
+// portal for a signed-in member and the email-code sign-in for everyone else.
+export function LoginLink({ currentPath, onNavigate }) {
+  return (
+    <a className="header-login" href="/members" aria-current={currentPath === "/members" ? "page" : undefined} onClick={onNavigate}>
+      <span className="header-login__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>
+      </span>
+      <span><span className="header-login__member">Member </span>Log In</span>
+    </a>
+  );
+}
+
+// The same two account links at the bottom of the phone/tablet menu, where the header buttons are hidden.
+export function NavAccountLinks({ onNavigate }) {
+  return (
+    <div className="nav-account">
+      <a className="nav-account__login" href="/members" onClick={onNavigate}>Member Log In</a>
+      <a className="nav-account__join" href="/join" onClick={onNavigate}>Become A Member</a>
+    </div>
+  );
+}
+
 export function SiteHeader({ currentPath, autoHide = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -98,8 +121,10 @@ export function SiteHeader({ currentPath, autoHide = false }) {
       </button>
       <nav id="site-navigation" className={menuOpen ? "is-open" : ""}>
         <NavLinks currentPath={currentPath} />
+        <NavAccountLinks />
       </nav>
       <div className="header-actions">
+        <LoginLink currentPath={currentPath} />
         <a className="header-cta" href="/join">Become A Member ↘</a>
       </div>
     </header>

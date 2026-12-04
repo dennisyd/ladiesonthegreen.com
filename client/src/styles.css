@@ -171,6 +171,41 @@ nav a {
   gap: 0;
 }
 
+/* "Member Log In": an outlined pill beside the gold "Become A Member" button. */
+.header-login {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 950;
+  gap: 8px;
+  letter-spacing: 0.06em;
+  margin-right: 14px;
+  padding: 13px 20px 13px 14px;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.header-login:hover,
+.header-login:focus-visible,
+.header-login[aria-current="page"] {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.header-login__icon {
+  display: inline-flex;
+}
+
+/* Account links inside the menu: only shown when the menu collapses (see the media queries). */
+.nav-account {
+  display: none;
+}
+
 .circle-link,
 .cart-link,
 .header-cta,
@@ -1127,6 +1162,15 @@ textarea:focus {
   .header-cta {
     min-width: 0;
     padding: 13px 16px;
+  }
+
+  .header-login {
+    margin-right: 10px;
+    padding: 12px 16px 12px 12px;
+  }
+
+  .header-login__member {
+    display: none;
   }
 
   .cart-link {
@@ -5097,4 +5141,35 @@ textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   .site-header--auto-hide { transition: none; }
   .collective-reader__stage { transition: none; }
+}
+
+/* When the header collapses to the Menu button (1160px and narrower), the header
+   buttons are hidden, so show Member Log In and Become A Member at the end of the menu. */
+@media (max-width: 1160px) {
+  .site-header nav .nav-account {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr 1fr;
+    padding: 16px 0 6px;
+  }
+
+  .site-header nav .nav-account a {
+    border: 1.5px solid var(--navy);
+    border-radius: 999px;
+    color: var(--navy);
+    padding: 13px 12px;
+    text-align: center;
+  }
+
+  .site-header nav .nav-account a.nav-account__join {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--white);
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header nav .nav-account {
+    grid-template-columns: 1fr;
+  }
 }

@@ -4,7 +4,7 @@ import "./styles.css";
 import JoinPage from "./JoinPage.jsx";
 import { navItems as siteNavItems } from "./siteNav.js";
 import { EventCards, EventsLoading, useSiteEvents } from "./EventsPage.jsx";
-import { NavLinks } from "./SiteChrome.jsx";
+import { LoginLink, NavAccountLinks, NavLinks } from "./SiteChrome.jsx";
 
 // Code-split: the flipbook viewer pulls in pdf.js + react-pageflip (~2MB),
 // which only the magazine routes need, so keep them out of every other
@@ -158,17 +158,16 @@ function App() {
         <a className="brand" href="#top" aria-label="Ladies On The Green home" onClick={closeMenu}>
           <img src="/ladiesonthegreen.png?v=2" alt="" />
         </a>
-        <a className="login-link" href="/members" onClick={closeMenu}>
-          <span aria-hidden="true">●</span>
-          Log In
-        </a>
+        <span aria-hidden="true" />
         <button className="menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)}>
           {menuOpen ? "Close" : "Menu"}
         </button>
         <nav className={menuOpen ? "is-open" : ""}>
           <NavLinks items={navItems} onNavigate={closeMenu} />
+          <NavAccountLinks onNavigate={closeMenu} />
         </nav>
         <div className="header-actions">
+          <LoginLink onNavigate={closeMenu} />
           <a className="circle-link" href="/events" onClick={closeMenu} aria-label="Explore events">›</a>
           <a className="header-cta" href="/join" onClick={closeMenu}>Become A Member ↘</a>
           <a className="cart-link" href="#contact" onClick={closeMenu} aria-label="Join cart">0</a>

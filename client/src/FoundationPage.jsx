@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLinks } from "./SiteChrome.jsx";
+import { LoginLink, NavAccountLinks, NavLinks } from "./SiteChrome.jsx";
 export default function FoundationPage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -25,8 +25,10 @@ export default function FoundationPage() {
         </button>
         <nav id="foundation-navigation" className={menuOpen ? "is-open" : ""}>
           <NavLinks currentPath="/foundation" />
+          <NavAccountLinks />
         </nav>
         <div className="header-actions">
+          <LoginLink />
           <a className="header-cta" href="/join">Become A Member ↘</a>
         </div>
       </header>
