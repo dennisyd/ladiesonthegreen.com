@@ -169,7 +169,7 @@ function App() {
         <div className="header-actions">
           <LoginLink onNavigate={closeMenu} />
           <a className="circle-link" href="/events" onClick={closeMenu} aria-label="Explore events">›</a>
-          <a className="header-cta" href="/join" onClick={closeMenu}>Become A Member ↘</a>
+          <a className="header-cta" href="/join" onClick={closeMenu}>Join ↘</a>
           <a className="cart-link" href="#contact" onClick={closeMenu} aria-label="Join cart">0</a>
         </div>
       </header>

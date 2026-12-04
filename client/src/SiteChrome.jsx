@@ -48,7 +48,7 @@ export function NavLinks({ items = navItems, currentPath, onNavigate }) {
   );
 }
 
-// "Member Log In" button for the header, beside "Become A Member". /members opens the
+// "Member Log In" button for the header, beside "Join". /members opens the
 // portal for a signed-in member and the email-code sign-in for everyone else.
 export function LoginLink({ currentPath, onNavigate }) {
   return (
@@ -66,7 +66,7 @@ export function NavAccountLinks({ onNavigate }) {
   return (
     <div className="nav-account">
       <a className="nav-account__login" href="/members" onClick={onNavigate}>Member Log In</a>
-      <a className="nav-account__join" href="/join" onClick={onNavigate}>Become A Member</a>
+      <a className="nav-account__join" href="/join" onClick={onNavigate}>Join</a>
     </div>
   );
 }
@@ -125,7 +125,7 @@ export function SiteHeader({ currentPath, autoHide = false }) {
       </nav>
       <div className="header-actions">
         <LoginLink currentPath={currentPath} />
-        <a className="header-cta" href="/join">Become A Member ↘</a>
+        <a className="header-cta" href="/join">Join ↘</a>
       </div>
     </header>
   );

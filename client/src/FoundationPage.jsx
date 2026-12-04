@@ -29,7 +29,7 @@ export default function FoundationPage() {
         </nav>
         <div className="header-actions">
           <LoginLink />
-          <a className="header-cta" href="/join">Become A Member ↘</a>
+          <a className="header-cta" href="/join">Join ↘</a>
         </div>
       </header>
 

@@ -110,7 +110,7 @@ export default function JoinPage() {
         </nav>
         <div className="header-actions">
           <LoginLink />
-          <a className="header-cta" href="/join" aria-current="page">Become A Member ↘</a>
+          <a className="header-cta" href="/join" aria-current="page">Join ↘</a>
         </div>
       </header>
 

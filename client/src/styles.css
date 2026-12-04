@@ -5144,7 +5144,7 @@ textarea:focus {
 }
 
 /* When the header collapses to the Menu button (1160px and narrower), the header
-   buttons are hidden, so show Member Log In and Become A Member at the end of the menu. */
+   buttons are hidden, so show Member Log In and Join at the end of the menu. */
 @media (max-width: 1160px) {
   .site-header nav .nav-account {
     display: grid;
