@@ -5,15 +5,15 @@ import { createAuth, createRateLimiter, readCookie, setCookie } from "./auth.js"
 import { createMemberCodes } from "./member-codes.js";
 import { sendEmail } from "./mailer.js";
 
-const ACCESS_DELAY = 60 * 60 * 1000;
-// Recompute from the original payment so existing orders use the new delay too.
-const availableAt = (record) => new Date(Date.parse(record.paidAt) + ACCESS_DELAY).toISOString();
+// Access starts as soon as payment is confirmed. Older records stored a later
+// unlock time; recomputing from paidAt opens those immediately as well.
+const availableAt = (record) => record.paidAt;
 const COOKIE = "lotg_magazine";
 const TTL = 30 * 24 * 60 * 60;
 const id = (value) => typeof value === "string" ? value : value?.id;
 export function subscriptionAccess(record, now = Date.now()) {
   if (!record || !["active", "trialing"].includes(record.status) || Date.parse(record.expiresAt) <= now || !Number.isFinite(Date.parse(record.expiresAt))) return "expired";
-  return Date.parse(availableAt(record)) <= now ? "ready" : "waiting";
+  return "ready";
 }
 
 export function createMagazineSubscriptions(dataDir, { stripe, requireMember, send = sendEmail, now = Date.now }) {
@@ -40,9 +40,9 @@ export function createMagazineSubscriptions(dataDir, { stripe, requireMember, se
     if (!email) throw new Error("Missing subscriber email.");
     return store.update((data) => {
       const existing = data.subscribers.find((item) => item.checkoutId === session.id);
-      if (existing) return existing; // Retries never restart the waiting period.
+      if (existing) return existing; // Webhook retries never create duplicates.
       const record = { id: crypto.randomUUID(), email, checkoutId: session.id, subscriptionId: sub.id,
-        paidAt: new Date(paidAt).toISOString(), availableAt: new Date(paidAt + ACCESS_DELAY).toISOString(),
+        paidAt: new Date(paidAt).toISOString(), availableAt: new Date(paidAt).toISOString(),
         expiresAt: new Date(end * 1000).toISOString(), status: sub.status };
       data.subscribers.push(record);
       return record;
@@ -80,8 +80,7 @@ export function createMagazineSubscriptions(dataDir, { stripe, requireMember, se
     if (!record) return requireMember(req, res, next);
     res.set("Cache-Control", "private, no-store");
     const access = subscriptionAccess(record, now());
-    if (access !== "ready") return res.status(access === "waiting" ? 425 : 403).json({ ...view(record), ok: false,
-      error: access === "waiting" ? `Your magazine access begins one hour after payment, on ${availableAt(record)}.` : "Your magazine subscription is not active." });
+    if (access !== "ready") return res.status(403).json({ ...view(record), ok: false, error: "Your magazine subscription is not active." });
     next();
   }
   function mountRoutes(app) {
@@ -103,9 +102,14 @@ export function createMagazineSubscriptions(dataDir, { stripe, requireMember, se
       if (!/^cs_[A-Za-z0-9_]+$/.test(checkoutId)) return res.status(400).json({ ok: false, error: "Invalid checkout." });
       const session = await stripe.checkout.sessions.retrieve(checkoutId);
       if (session.metadata?.product !== "collective-magazine" || session.payment_status !== "paid") return res.status(409).json({ ok: false, error: "Payment is still being confirmed. Please sign in again shortly." });
-      // Only the verified webhook establishes the payment time and entitlement.
-      const record = (await store.read()).subscribers.find((item) => item.checkoutId === checkoutId);
-      if (!record) return res.status(409).json({ ok: false, error: "Payment received. Your order is being confirmed; please sign in shortly using your checkout email." });
+      // The session was fetched from Stripe with our secret key, so a paid session is authoritative.
+      // Record it now so the buyer can read immediately, even if the webhook hasn't arrived yet;
+      // the webhook later finds this record by checkout id and does not duplicate it.
+      let record = (await store.read()).subscribers.find((item) => item.checkoutId === checkoutId);
+      if (!record) {
+        try { record = await recordPayment(session, now()); }
+        catch { return res.status(409).json({ ok: false, error: "Payment received. Your order is being confirmed; please sign in shortly using your checkout email." }); }
+      }
       signIn(req, res, record);
       res.json(view(record));
     });

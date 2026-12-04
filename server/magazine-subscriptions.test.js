@@ -6,16 +6,15 @@ import path from "node:path";
 import express from "express";
 import { createMagazineSubscriptions, subscriptionAccess } from "./lib/magazine-subscriptions.js";
 
-test("existing purchases use their original payment time instead of their stored 24-hour unlock time", () => {
+test("paid subscriptions are readable immediately, including older records that stored a later unlock time", () => {
   const paid = Date.parse("2026-11-23T12:00:00Z");
   const record = { status: "active", paidAt: new Date(paid).toISOString(), availableAt: new Date(paid + 86400000).toISOString(), expiresAt: new Date(paid + 365*86400000).toISOString() };
-  assert.equal(subscriptionAccess(record, paid + 30*60000), "waiting");
-  assert.equal(subscriptionAccess(record, paid + 3600000 - 1), "waiting");
-  assert.equal(subscriptionAccess(record, paid + 3600000), "ready");
-  assert.equal(subscriptionAccess(record, paid + 2*3600000), "ready");
+  assert.equal(subscriptionAccess(record, paid), "ready");
+  assert.equal(subscriptionAccess(record, paid + 60000), "ready");
+  assert.equal(subscriptionAccess({ ...record, status: "canceled" }, paid), "expired");
 });
 
-test("paid magazine access waits exactly one hour, persists on retry, and requires subscriber authentication", async (t) => {
+test("paid magazine access starts at purchase, even before the webhook, persists on retry, and requires subscriber authentication", async (t) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "lotg-magazine-paid-"));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   let now = Date.parse("2026-11-23T12:00:00Z");
@@ -48,22 +47,25 @@ test("paid magazine access waits exactly one hour, persists on retry, and requir
   assert.equal(await feature.handleEvent({ type: "checkout.session.completed", data: { object: { metadata: {} } } }), null);
   await assert.rejects(feature.handleEvent({ type: "checkout.session.completed", created: paid/1000, data: { object: { ...session, amount_total: 1 } } }), /Unexpected magazine payment/);
   assert.equal((await fetch(base + "/api/magazine")).status, 401);
+  session.payment_status = "unpaid";
   assert.equal((await post("confirm", { checkoutId: session.id })).status, 409);
-  await feature.handleEvent({ type: "checkout.session.completed", created: paid/1000, data: { object: { ...session, payment_status: "unpaid" } } });
-  assert.equal((await post("confirm", { checkoutId: session.id })).status, 409);
-  await feature.handleEvent({ type: "checkout.session.completed", created: paid/1000, data: { object: session } });
+  await feature.handleEvent({ type: "checkout.session.completed", created: paid/1000, data: { object: { ...session } } });
+  session.payment_status = "paid";
+  // The buyer returns from Stripe before the webhook arrives and can read right away.
   const confirmed = await post("confirm", { checkoutId: session.id });
+  assert.equal(confirmed.status, 200);
   const cookie = confirmed.headers.get("set-cookie").split(";")[0];
-  assert.equal((await confirmed.json()).access, "waiting");
-  now += 3600000 - 1;
-  await feature.handleEvent({ type: "checkout.session.completed", created: now/1000, data: { object: session } });
-  for (const url of ["/api/magazine", "/uploads/magazine/issue.pdf"]) assert.equal((await fetch(base + url, { headers: { cookie } })).status, 425);
-  assert.equal((await fetch(base + "/api/magazine", { headers: { "x-member": "yes" } })).status, 200);
-  now += 1;
+  assert.equal((await confirmed.json()).access, "ready");
   for (const url of ["/api/magazine", "/uploads/magazine/issue.pdf"]) assert.equal((await fetch(base + url, { headers: { cookie } })).status, 200);
+  assert.equal((await fetch(base + "/api/magazine", { headers: { "x-member": "yes" } })).status, 200);
+  // The late webhook (and its retries) must not create a second record.
+  now += 5000;
+  await feature.handleEvent({ type: "checkout.session.completed", created: now/1000, data: { object: session } });
+  await feature.handleEvent({ type: "checkout.session.completed", created: now/1000, data: { object: session } });
+  assert.equal((await post("confirm", { checkoutId: session.id })).status, 200);
   const saved = JSON.parse(await fs.readFile(path.join(dir, "magazine-subscriptions.json"), "utf8"));
   assert.equal(saved.subscribers.length, 1);
-  assert.equal(saved.subscribers[0].availableAt, new Date(paid + 3600000).toISOString());
+  assert.equal(saved.subscribers[0].availableAt, new Date(paid).toISOString());
   const challenge = await (await post("login", { email: "reader@example.com" })).json();
   assert.equal((await post("verify", { challengeId: challenge.challengeId, code: "bad" })).status, 400);
   const code = email.text.match(/\b\d{6}\b/)[0];
