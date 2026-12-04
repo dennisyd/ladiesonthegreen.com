@@ -206,7 +206,7 @@ function App() {
             <h1 id="hero-title">Our Strength Is Our Network</h1>
             <p>A curated collective of accomplished women connecting through golf, lifestyle, and elevated experiences.</p>
             <div className="hero__actions" aria-label="Primary actions">
-              <a className="button button--light" href="/join">Become A Member</a>
+              <a className="button button--light" href="/join">Join</a>
               <a className="button button--gold" href="/events">Explore Our Signature Events ↘</a>
             </div>
           </div>
@@ -258,7 +258,7 @@ function App() {
               </p>
               <p className="about__network"><strong>Our Strength Is Our Network.</strong></p>
               <div className="about__welcome-actions">
-                <a className="button button--gold" href="/join">Become a Member Today.</a>
+                <a className="button button--gold" href="/join">Join Today.</a>
                 <a className="about__welcome-link" href="/join#welcome">Explore the Collective Experience ↗</a>
               </div>
             </div>

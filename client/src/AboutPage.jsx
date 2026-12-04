@@ -60,7 +60,7 @@ export default function AboutPage() {
           <div className="about__invitation">
             <h3>Your Place in the Collective Awaits</h3>
             <p>Experience the connections, opportunities, and privileges of belonging.</p>
-            <a className="button button--gold" href="/join">Become a Member Today!</a>
+            <a className="button button--gold" href="/join">Join Today!</a>
             <p className="about__closing">Come for the golf. Stay for the friendships. Leave inspired.</p>
           </div>
         </section>
